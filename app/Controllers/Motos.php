@@ -89,7 +89,7 @@ class Motos extends BaseController
             'moto'      => $moto,
             'esAdmin'   => $this->esAdmin(),
             'servicios' => $motoModel->getServicios((int) $id),
-            'historial' => $motoModel->getHistorial($moto['placa']),
+            'historial' => $motoModel->getHistorial((int) $moto['id_moto'], $moto['placa']),
         ]);
     }
 

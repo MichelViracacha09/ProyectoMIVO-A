@@ -96,3 +96,16 @@ $routes->group('api', ['filter' => 'apiAuth', 'namespace' => 'App\Controllers\Ap
     $routes->get('clientes', 'Clientes::index');
     $routes->get('clientes/(:num)', 'Clientes::show/$1');
 });
+
+/*
+ * Facturación se crea desde trabajos finalizados; el historial es de solo lectura
+ * en CodeIgniter porque el módulo técnico Node registra los trabajos.
+ */
+$routes->get('facturas', 'Facturas::index', ['filter' => 'permiso:facturas,ver']);
+$routes->get('facturas/new', 'Facturas::create', ['filter' => 'permiso:facturas,crear']);
+$routes->post('facturas/store', 'Facturas::store', ['filter' => 'permiso:facturas,crear']);
+$routes->get('facturas/show/(:num)', 'Facturas::show/$1', ['filter' => 'permiso:facturas,ver']);
+$routes->post('facturas/update/(:num)', 'Facturas::update/$1', ['filter' => 'permiso:facturas,editar']);
+
+$routes->get('historial', 'Historial::index', ['filter' => 'permiso:historial,ver']);
+$routes->get('historial/show/(:num)', 'Historial::show/$1', ['filter' => 'permiso:historial,ver']);

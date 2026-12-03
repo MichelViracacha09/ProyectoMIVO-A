@@ -54,6 +54,8 @@ class Filters extends BaseFilters
                 'usuarios*',
                 'roles*',
                 'permisos*',
+                'facturas*',
+                'historial*',
             ]
         ]
     ];

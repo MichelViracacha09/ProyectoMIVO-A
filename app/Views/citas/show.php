@@ -23,6 +23,7 @@
             <dt class="col-sm-3">Hora</dt><dd class="col-sm-9"><?= esc(substr($cita['hora_cita'], 0, 5)) ?></dd>
             <dt class="col-sm-3">Estado</dt><dd class="col-sm-9"><?= esc($cita['estado_cita']) ?></dd>
             <dt class="col-sm-3">Servicio</dt><dd class="col-sm-9"><?= esc($cita['nombre_servicio']) ?> (<?= number_format((float) $cita['precio_servicio'], 0, ',', '.') ?>)</dd>
+            <dt class="col-sm-3">Moto</dt><dd class="col-sm-9"><?= esc($cita['moto_placa'] ?? '—') ?></dd>
             <dt class="col-sm-3">Cliente</dt><dd class="col-sm-9"><?= esc($cita['cliente_nombre']) ?></dd>
             <?php if ($esAdmin): ?>
                 <dt class="col-sm-3">Contacto</dt><dd class="col-sm-9"><?= esc($cita['cliente_celular']) ?> · <?= esc($cita['cliente_correo']) ?></dd>

@@ -109,10 +109,13 @@ class MotoModel extends Model
     /**
      * Historial de servicios de la moto. historial_de_servicios solo guarda la placa como texto.
      */
-    public function getHistorial(string $placa): array
+    public function getHistorial(int $idMoto, string $placa): array
     {
         return $this->db->table('historial_de_servicios')
-            ->where('placa_moto', $placa)
+            ->groupStart()
+                ->where('id_moto', $idMoto)
+                ->orWhere('placa_moto', $placa)
+            ->groupEnd()
             ->orderBy('fecha', 'DESC')
             ->get()->getResultArray();
     }
@@ -122,9 +125,13 @@ class MotoModel extends Model
      */
     public function tieneRelaciones(array $moto): bool
     {
-        $servicios = $this->db->table('moto_servicio')->where('id_moto', $moto['id_moto'])->countAllResults();
-        $historial = $this->db->table('historial_de_servicios')->where('placa_moto', $moto['placa'])->countAllResults();
+        $id = (int) $moto['id_moto'];
+        $servicios = $this->db->table('moto_servicio')->where('id_moto', $id)->countAllResults();
+        $citas = $this->db->table('citas')->where('id_moto', $id)->countAllResults();
+        $historial = $this->db->table('historial_de_servicios')
+            ->groupStart()->where('id_moto', $id)->orWhere('placa_moto', $moto['placa'])->groupEnd()
+            ->countAllResults();
 
-        return ($servicios + $historial) > 0;
+        return ($servicios + $citas + $historial) > 0;
     }
 }

@@ -47,6 +47,17 @@
                 </div>
 
                 <div class="mb-3">
+                    <label class="form-label">Moto</label>
+                    <select name="id_moto" class="form-select" required>
+                        <?php foreach ($motos as $moto): ?>
+                            <option value="<?= (int) $moto['id_moto'] ?>" <?= (string) old('id_moto', $cita['id_moto']) === (string) $moto['id_moto'] ? 'selected' : '' ?>>
+                                <?= esc($moto['placa']) ?> · <?= esc($moto['linea']) ?><?= $esAdmin ? ' · ' . esc($moto['cliente_nombre']) : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="mb-3">
                     <label class="form-label">Observaciones</label>
                     <textarea name="observaciones" class="form-control" rows="2" maxlength="255"><?= esc(old('observaciones', $cita['servicio_a_realizar'] ?? '')) ?></textarea>
                 </div>
@@ -56,7 +67,6 @@
                         <select name="estado_cita" class="form-select">
                             <option value="PENDIENTE" <?= $cita['estado_cita'] == 'PENDIENTE' ? 'selected' : '' ?>>Pendiente</option>
                             <option value="CONFIRMADA" <?= $cita['estado_cita'] == 'CONFIRMADA' ? 'selected' : '' ?>>Confirmada</option>
-                            <option value="COMPLETADA" <?= $cita['estado_cita'] == 'COMPLETADA' ? 'selected' : '' ?>>Completada</option>
                             <option value="CANCELADA" <?= $cita['estado_cita'] == 'CANCELADA' ? 'selected' : '' ?>>Cancelada</option>
                         </select>
                     </div>

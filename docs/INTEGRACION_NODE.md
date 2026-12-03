@@ -1,42 +1,43 @@
-# Integración MIVO (CodeIgniter 4) con el módulo técnico (Node.js)
+# Integración MIVO (CodeIgniter 4 + módulo técnico Node.js)
 
-Este documento describe lo que la aplicación principal ya ofrece y lo que haría falta acordar en el grupo. El módulo técnico lo desarrolla otro integrante; aquí no se implementa.
+Ambos módulos comparten la base mivo_db. El backend Node debe usar sus propias variables locales de conexión y apuntar a esta base; no debe crear ni usar una base paralela para los datos de MIVO.
 
-## Lo que ofrece hoy la aplicación principal
+## Esquema compartido
 
-**API REST de solo lectura** (`app/Controllers/Api`, rutas en `app/Config/Routes.php`):
+La exportación vigente contiene 18 tablas y la vista vista_acceso_tecnico. Las relaciones de trabajo son:
 
-| Método | Ruta | Acceso |
-|---|---|---|
-| POST | `/api/login` `{correo, password}` | Público. Devuelve `token` (vence en 1 h). |
-| GET | `/api/citas`, `/api/citas/{id}` | Administrador: todas. Cliente: solo las suyas. |
-| GET | `/api/motos`, `/api/motos/{id}` | Administrador: todas. Cliente: solo las suyas. |
-| GET | `/api/clientes`, `/api/clientes/{id}` | Administrador: todos. Cliente: solo el propio. |
+- citas pertenece a un cliente y referencia servicio, moto y técnico.
+- historial_de_servicios referencia la cita, moto, servicio y técnico. Los campos de texto (cliente, servicio, placa_moto, tecnico_responsable) sirven como copia histórica legible; se deben guardar también los IDs relacionados.
+- CodeIgniter genera las facturas desde uno o varios trabajos del historial.
+- La migración CreateFacturaDetalle crea factura_detalle para enlazar cada factura con sus trabajos y conservar el precio cobrado.
 
-Token: HS256 (formato JWT). Clave en `.env` (`api.tokenSecret`). Si Node valida el token por su cuenta debe usar la misma clave, que se comparte fuera de Git. Claims: `user_id`, `id_rol`, `id_cliente` o `id_administrador`, `iat`, `exp`.
+## Contrato para registrar un servicio desde Node
 
-**Autorización web**: tabla `modulo_rol` (ver, crear, editar, eliminar) validada en el servidor con el filtro `permiso:<modulo>,<accion>`. Usuarios, Roles y Permisos son exclusivos del rol Administrador (filtro `role:admin`).
+Al terminar una cita, Node debe ejecutar una transacción:
 
-## Brechas del esquema frente a la integración (requieren decisión del grupo)
+1. Verificar que la cita exista, esté asignada al técnico y no esté cancelada ni completada.
+2. Crear un registro en historial_de_servicios con id_citas, id_moto, id_servicio, id_tecnico, fecha, precio acordado, estado final, repuestos usados y los textos históricos.
+3. Marcar la cita como COMPLETADA.
+4. Confirmar la transacción; ante cualquier error, revertir ambos cambios.
 
-El diccionario de datos vigente no define lo siguiente, por lo que no se creó:
+No se debe crear una factura desde Node. El módulo de facturación en CodeIgniter permite seleccionar trabajos de citas completadas que aún no estén facturados y guarda el total y el detalle en una transacción.
 
-1. **Perfil técnico.** No existe la tabla `tecnico`. Hoy un usuario con rol Técnico (id_rol 2) no tiene correo ni nombre, así que no puede iniciar sesión por el flujo actual (el login busca el correo en `administrador` y `cliente`).
-2. **Técnico asignado a la cita.** `citas` no tiene `id_tecnico`.
-3. **Moto en la cita.** `citas` no tiene `id_moto`, por eso no se puede validar que la moto de la cita pertenezca al cliente.
-4. **Historial normalizado.** `historial_de_servicios` guarda cliente, técnico, placa y servicio como texto. Solo tiene llave foránea a `citas`.
-5. **Estado activo/inactivo** en `servicio`, `moto` y `rol`: no existe la columna.
+## Estados compartidos
 
-Propuesta, sujeta a aprobación y a actualizar el diccionario antes de ejecutarla:
+Estados de cita válidos: PENDIENTE, CONFIRMADA, COMPLETADA, CANCELADA. Una cita completada o cancelada no se debe editar como si siguiera activa. El historial se conserva para auditoría; las facturas se marcan PAGADA o ANULADA, no se eliminan físicamente.
 
-- Crear `tecnico` (`id_tecnico`, `nombre_completo`, `correo`, `numero_celular`, `id_usuario` único con FK a `usuario`). El perfil solo se asocia a usuarios con rol Técnico.
-- Agregar `citas.id_tecnico` e `citas.id_moto` (FK, nulos al inicio para no romper datos existentes).
-- Agregar a `historial_de_servicios` las columnas `id_tecnico` e `id_moto` (FK, nulas), conservando las columnas de texto actuales.
-- Migraciones aditivas y reversibles. No se borra ni se modifica ningún dato.
+## Primera instalación del módulo de facturación
 
-## Reglas de negocio vigentes que Node debe respetar
+Haz una copia de seguridad de mivo_db antes del cambio. Con la conexión válida en el archivo local .env, ejecuta desde la raíz del proyecto:
 
-- Estados de cita (diccionario): `PENDIENTE`, `CONFIRMADA`, `COMPLETADA`, `CANCELADA`. Una cita `COMPLETADA` o `CANCELADA` no se puede cancelar.
-- Cupo: máximo 1 cita activa por fecha y hora (`CitaModel::MAX_POR_FRANJA`).
-- Un cliente `Inactivo` o `Bloqueado` (`estado_cliente`) no inicia sesión ni agenda citas.
-- Las contraseñas se guardan con `password_hash` (bcrypt) en `usuario.hash`. Node debe verificar con bcrypt y nunca escribir contraseñas en texto plano.
+    php spark migrate
+
+La migración solo agrega factura_detalle y sus claves foráneas hacia facturas e historial_de_servicios. No elimina tablas ni modifica los registros existentes. No ejecutes la importación completa del SQL sobre una base que ya esté en uso.
+
+## Conexión y credenciales
+
+En desarrollo, ambos proyectos deben apuntar a localhost:3306 y a mivo_db, usando credenciales locales. No subir .env, contraseñas ni exportaciones con datos reales a GitHub. Para despliegue, crear un usuario MySQL limitado a la base MIVO en vez de compartir la cuenta root.
+
+## API disponible
+
+CodeIgniter conserva una API REST de lectura (GET citas, GET motos, GET clientes) con token Bearer. El módulo Node que usa conexión directa a MySQL no necesita llamar a esas rutas para registrar el historial; si en el futuro se migra a API, se deben agregar endpoints de escritura protegidos y validar el flujo transaccional.
