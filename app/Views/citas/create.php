@@ -3,9 +3,12 @@
 <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px;">
     <div class="card-body p-4">
         <h3 class="fw-bold text-primary mb-4"><i class="bi bi-calendar-plus me-2"></i>Agendar Cita</h3>
-        <?php if (empty($servicios)): ?>
+        <?php if (empty($servicios) || empty($motos)): ?>
             <div class="alert alert-warning">
-                Aún no hay servicios disponibles para agendar. Contacta al administrador.
+                <?php if (empty($servicios)): ?>Aún no hay servicios disponibles para agendar. Contacta al administrador.<?php else: ?>
+                Registra primero una moto para poder agendar una cita.
+                <a href="<?= base_url('motos/new') ?>">Registrar moto</a>
+            <?php endif; ?>
             </div>
         <?php else: ?>
             <form action="<?= base_url('citas/store') ?>" method="POST">
@@ -21,6 +24,17 @@
                         </select>
                     </div>
                 <?php endif; ?>
+                <div class="mb-3">
+                    <label class="form-label">Moto</label>
+                    <select name="id_moto" class="form-select" required>
+                        <option value="">Seleccione...</option>
+                        <?php foreach ($motos as $moto): ?>
+                            <option value="<?= (int) $moto['id_moto'] ?>" <?= (string) old('id_moto') === (string) $moto['id_moto'] ? 'selected' : '' ?>>
+                                <?= esc($moto['placa']) ?> · <?= esc($moto['linea']) ?><?= $esAdmin ? ' · ' . esc($moto['cliente_nombre']) : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="mb-3">
                     <label class="form-label">Servicio</label>
                     <select name="id_servicio" class="form-select" required>

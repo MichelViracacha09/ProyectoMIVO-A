@@ -52,6 +52,7 @@
                     <th>Fecha</th>
                     <th>Hora</th>
                     <th>Servicio</th>
+                    <th>Moto</th>
                     <?php if ($esAdmin): ?><th>Cliente</th><?php endif; ?>
                     <th>Estado</th>
                     <th class="text-end">Acciones</th>
@@ -74,6 +75,7 @@
                         <td><?= esc($cita['fecha_cita']) ?></td>
                         <td><?= esc(substr($cita['hora_cita'], 0, 5)) ?></td>
                         <td><?= esc($cita['nombre_servicio']) ?></td>
+                        <td><?= esc($cita['moto_placa'] ?? '—') ?></td>
                         <?php if ($esAdmin): ?><td><?= esc($cita['cliente_nombre']) ?></td><?php endif; ?>
                         <td><span class="badge bg-<?= $badgeClass ?>"><?= esc($cita['estado_cita']) ?></span></td>
                         <td class="text-end">

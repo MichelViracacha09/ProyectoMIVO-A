@@ -11,7 +11,7 @@ class CitaModel extends Model
     protected $returnType    = 'array';
     protected $allowedFields = [
         'fecha_cita', 'hora_cita', 'servicio_a_realizar',
-        'estado_cita', 'id_cliente', 'id_servicio'
+        'estado_cita', 'id_cliente', 'id_servicio', 'id_moto'
     ];
     protected $useTimestamps = false;
 
@@ -29,9 +29,10 @@ class CitaModel extends Model
      */
     public function getAllWithDetalle(): array
     {
-        return $this->select('citas.*, cliente.nombre_completo as cliente_nombre, servicio.nombre_servicio')
+        return $this->select('citas.*, cliente.nombre_completo as cliente_nombre, servicio.nombre_servicio, moto.placa AS moto_placa')
             ->join('cliente', 'cliente.id_cliente = citas.id_cliente')
             ->join('servicio', 'servicio.id_servicio = citas.id_servicio')
+            ->join('moto', 'moto.id_moto = citas.id_moto', 'left')
             ->orderBy('citas.fecha_cita', 'DESC')
             ->findAll();
     }
@@ -41,8 +42,9 @@ class CitaModel extends Model
      */
     public function getByCliente(int $idCliente): array
     {
-        return $this->select('citas.*, servicio.nombre_servicio')
+        return $this->select('citas.*, servicio.nombre_servicio, moto.placa AS moto_placa')
             ->join('servicio', 'servicio.id_servicio = citas.id_servicio')
+            ->join('moto', 'moto.id_moto = citas.id_moto', 'left')
             ->where('citas.id_cliente', $idCliente)
             ->orderBy('citas.fecha_cita', 'DESC')
             ->findAll();
@@ -66,9 +68,10 @@ class CitaModel extends Model
      */
     public function filtrar(array $f, ?int $idCliente = null): static
     {
-        $this->select('citas.*, cliente.nombre_completo as cliente_nombre, cliente.numero_identificacion, servicio.nombre_servicio')
+        $this->select('citas.*, cliente.nombre_completo as cliente_nombre, cliente.numero_identificacion, servicio.nombre_servicio, moto.placa AS moto_placa')
             ->join('cliente', 'cliente.id_cliente = citas.id_cliente')
-            ->join('servicio', 'servicio.id_servicio = citas.id_servicio');
+            ->join('servicio', 'servicio.id_servicio = citas.id_servicio')
+            ->join('moto', 'moto.id_moto = citas.id_moto', 'left');
 
         if ($idCliente !== null) {
             $this->where('citas.id_cliente', $idCliente);
@@ -82,6 +85,7 @@ class CitaModel extends Model
                 ->orLike('cliente.numero_identificacion', $f['q'])
                 ->orLike('servicio.nombre_servicio', $f['q'])
                 ->orLike('citas.servicio_a_realizar', $f['q'])
+                ->orLike('moto.placa', $f['q'])
                 ->groupEnd();
         }
         if (!empty($f['estado']) && in_array($f['estado'], self::ESTADOS, true)) {
@@ -103,9 +107,10 @@ class CitaModel extends Model
     public function getDetalle(int $idCita, ?int $idCliente = null): ?array
     {
         $this->select('citas.*, cliente.nombre_completo as cliente_nombre, cliente.numero_celular as cliente_celular,
-                cliente.correo_electronico as cliente_correo, servicio.nombre_servicio, servicio.precio_servicio')
+                cliente.correo_electronico as cliente_correo, servicio.nombre_servicio, servicio.precio_servicio, moto.placa AS moto_placa')
             ->join('cliente', 'cliente.id_cliente = citas.id_cliente')
             ->join('servicio', 'servicio.id_servicio = citas.id_servicio')
+            ->join('moto', 'moto.id_moto = citas.id_moto', 'left')
             ->where('citas.id_citas', $idCita);
 
         if ($idCliente !== null) {

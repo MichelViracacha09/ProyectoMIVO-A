@@ -75,6 +75,7 @@ class ServicioModel extends Model
     public function contarUsos(int $id): int
     {
         return $this->db->table('citas')->where('id_servicio', $id)->countAllResults()
-            + $this->db->table('moto_servicio')->where('id_servicio', $id)->countAllResults();
+            + $this->db->table('moto_servicio')->where('id_servicio', $id)->countAllResults()
+            + $this->db->table('historial_de_servicios')->where('id_servicio', $id)->countAllResults();
     }
 }

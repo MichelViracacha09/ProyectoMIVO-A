@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\CitaModel;
 use App\Models\ClienteModel;
 use App\Models\ServicioModel;
+use App\Models\MotoModel;
 
 /**
  * Gestión administrativa de citas. Los permisos (ver/crear/editar/eliminar) se validan
@@ -33,11 +34,23 @@ class Citas extends BaseController
 
     private function catalogos(): array
     {
+        $motoModel = new MotoModel();
+        if ($this->esAdmin()) {
+            $motoModel->select('moto.*, cliente.nombre_completo AS cliente_nombre')
+                ->join('cliente', 'cliente.id_cliente = moto.id_cliente')
+                ->where('cliente.id_estado_cliente', ClienteModel::ESTADO_ACTIVO)
+                ->orderBy('cliente.nombre_completo', 'ASC')
+                ->orderBy('moto.placa', 'ASC');
+        } else {
+            $motoModel->where('id_cliente', (int) session()->get('id_cliente'))->orderBy('placa', 'ASC');
+        }
+
         return [
             'servicios' => (new ServicioModel())->orderBy('nombre_servicio', 'ASC')->findAll(),
             'clientes'  => $this->esAdmin()
                 ? (new ClienteModel())->where('id_estado_cliente', ClienteModel::ESTADO_ACTIVO)->orderBy('nombre_completo', 'ASC')->findAll()
                 : [],
+            'motos'     => $motoModel->findAll(),
             'esAdmin'   => $this->esAdmin(),
         ];
     }
@@ -90,6 +103,7 @@ class Citas extends BaseController
             'fecha_cita'    => 'required|valid_date[Y-m-d]',
             'hora_cita'     => ['required', self::REGLA_HORA],
             'id_servicio'   => 'required|integer|is_not_unique[servicio.id_servicio]',
+            'id_moto'       => 'required|integer|is_not_unique[moto.id_moto]',
             'observaciones' => 'permit_empty|max_length[255]',
         ];
         if ($this->esAdmin()) {
@@ -108,6 +122,12 @@ class Citas extends BaseController
         $cliente = $idCliente > 0 ? (new ClienteModel())->find($idCliente) : null;
         if (!$cliente || (int) $cliente['id_estado_cliente'] !== ClienteModel::ESTADO_ACTIVO) {
             return redirect()->back()->withInput()->with('error', 'Solo un cliente activo puede tener citas.');
+        }
+
+        $idMoto = (int) $this->request->getPost('id_moto');
+        $moto = (new MotoModel())->where('id_moto', $idMoto)->where('id_cliente', $idCliente)->first();
+        if (!$moto) {
+            return redirect()->back()->withInput()->with('error', 'Selecciona una moto que pertenezca al cliente de la cita.');
         }
 
         $fecha = $this->request->getPost('fecha_cita');
@@ -129,6 +149,7 @@ class Citas extends BaseController
             'estado_cita'         => 'PENDIENTE',
             'id_cliente'          => $idCliente,
             'id_servicio'         => (int) $this->request->getPost('id_servicio'),
+            'id_moto'             => $idMoto,
         ]);
 
         return redirect()->to('/citas')->with('success', 'Cita agendada con éxito.');
@@ -141,7 +162,13 @@ class Citas extends BaseController
             return redirect()->to('/citas')->with('error', 'Cita no encontrada.');
         }
 
-        return view('citas/edit', ['cita' => $cita, 'esAdmin' => $this->esAdmin()]);
+        if (in_array(strtoupper($cita['estado_cita']), CitaModel::ESTADOS_FINALES, true)) {
+            return redirect()->to('/citas')->with('error', 'Las citas completadas o canceladas no se pueden editar.');
+        }
+
+        $data = $this->catalogos();
+        $data['cita'] = $cita;
+        return view('citas/edit', $data);
     }
 
     public function update($id)
@@ -151,14 +178,18 @@ class Citas extends BaseController
         if (!$cita) {
             return redirect()->to('/citas')->with('error', 'Cita no encontrada.');
         }
+        if (in_array(strtoupper($cita['estado_cita']), CitaModel::ESTADOS_FINALES, true)) {
+            return redirect()->to('/citas')->with('error', 'Las citas completadas o canceladas no se pueden editar.');
+        }
 
         $rules = [
             'fecha_cita'    => 'required|valid_date[Y-m-d]',
             'hora_cita'     => ['required', self::REGLA_HORA],
             'observaciones' => 'permit_empty|max_length[255]',
+            'id_moto'       => 'required|integer|is_not_unique[moto.id_moto]',
         ];
         if ($this->esAdmin()) {
-            $rules['estado_cita'] = 'required|in_list[' . implode(',', CitaModel::ESTADOS) . ']';
+            $rules['estado_cita'] = 'required|in_list[PENDIENTE,CONFIRMADA,CANCELADA]';
         }
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
@@ -167,6 +198,11 @@ class Citas extends BaseController
         $fecha  = $this->request->getPost('fecha_cita');
         $hora   = $this->request->getPost('hora_cita');
         $estado = $this->esAdmin() ? $this->request->getPost('estado_cita') : $cita['estado_cita'];
+        $idMoto = (int) $this->request->getPost('id_moto');
+        $moto = (new MotoModel())->where('id_moto', $idMoto)->where('id_cliente', (int) $cita['id_cliente'])->first();
+        if (!$moto) {
+            return redirect()->back()->withInput()->with('error', 'Selecciona una moto que pertenezca al cliente de la cita.');
+        }
 
         $cambioHorario = $fecha !== $cita['fecha_cita'] || date('H:i:s', strtotime($hora)) !== $cita['hora_cita'];
         if ($cambioHorario && $estado !== 'CANCELADA') {
@@ -183,6 +219,7 @@ class Citas extends BaseController
             'hora_cita'           => $hora,
             'servicio_a_realizar' => trim((string) $this->request->getPost('observaciones')) ?: null,
             'estado_cita'         => $estado,
+            'id_moto'             => $idMoto,
         ]);
 
         return redirect()->to('/citas')->with('success', 'Cita actualizada con éxito.');
