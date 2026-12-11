@@ -40,6 +40,10 @@ class Filters extends BaseFilters
         'permiso'        => \App\Filters\PermisoFilter::class,
     ];
         public array $filters = [
+        'cors' => [
+            'before' => ['api/*'],
+            'after' => ['api/*'],
+        ],
         'authCheck' => [
             'before' => [
                 'home*',
@@ -130,3 +134,4 @@ class Filters extends BaseFilters
      * @var array<string, array<string, list<string>>>
      */
 }
+

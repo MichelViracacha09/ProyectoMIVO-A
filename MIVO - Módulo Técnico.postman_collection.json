@@ -1,0 +1,875 @@
+{
+  "info": {
+    "_postman_id": "0dfaa7ee-f8bd-4439-b530-e12b3ddcac0f",
+    "name": "MIVO - Módulo Técnico",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60013505",
+    "_collection_link": "https://go.postman.co/collection/60013505-0dfaa7ee-f8bd-4439-b530-e12b3ddcac0f?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Autenticación y sesiones",
+      "item": [
+        {
+          "name": "01 - Iniciar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Inicio de sesión correcto', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.token).to.be.a('string');",
+                  "",
+                  "    pm.collectionVariables.set('mivo_token', respuesta.token);",
+                  "",
+                  "    pm.collectionVariables.set(",
+                  "        'mivo_token_renovar_en',",
+                  "        Date.now() + 13 * 60 * 1000",
+                  "    );",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"correo_electronico\": \"tecnico.prueba@example.com\",\r\n  \"password\": \"{{mivo_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Inicio de sesión correcto",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"correo_electronico\": \"tecnico.prueba@example.com\",\r\n  \"password\": \"CONTRASENA_DE_EJEMPLO\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:3000/api/auth/login",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": null,
+              "cookie": [],
+              "body": "{\r\n  \"mensaje\": \"Inicio de sesión correcto\",\r\n  \"token\": \"JWT_DE_EJEMPLO\",\r\n  \"sesion\": {\r\n    \"segundos_restantes\": 7200,\r\n    \"segundos_inactividad_restantes\": 900,\r\n    \"aviso_segundos\": 120\r\n  }\r\n}"
+            }
+          ]
+        },
+        {
+          "name": "02 - Renovar token JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "\r\npm.test('Renovación de token correcta', function () {\r\n    pm.response.to.have.status(200);\r\n\r\n    const respuesta = pm.response.json();\r\n\r\n    pm.expect(respuesta.token).to.be.a('string');\r\n\r\n    pm.collectionVariables.set('mivo_token', respuesta.token);\r\n\r\n    pm.collectionVariables.set(\r\n        'mivo_token_renovar_en',\r\n        Date.now() + 13 * 60 * 1000\r\n    );\r\n});\r\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/auth/renovar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "auth",
+                "renovar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Dashboard",
+      "item": [
+        {
+          "name": "01 - Consultar Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/dashboard",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Motocicletas asignadas",
+      "item": [
+        {
+          "name": "01 - Consultar motocicletas asignadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/asignaciones",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "asignaciones"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Servicios",
+      "item": [
+        {
+          "name": "01 - Consultar servicios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/servicios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "servicios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Consultar servicio por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/servicios/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "servicios",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Reparaciones",
+      "item": [
+        {
+          "name": "01 - Iniciar reparación",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/2/iniciar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "2",
+                "iniciar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Finalizar reparación",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"repuestos_utilizados\": \"Pastillas de freno\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/2/finalizar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "2",
+                "finalizar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Iniciar corrección",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/2/correccion/iniciar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "2",
+                "correccion",
+                "iniciar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Finalizar corrección",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"repuestos_utilizados\": \"Ajuste y verificación del sistema de frenos - corrección de prueba\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/2/correccion/finalizar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "2",
+                "correccion",
+                "finalizar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Iniciar reparación de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/1/iniciar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "1",
+                "iniciar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Finalizar reparación de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"repuestos_utilizados\": \"Prueba de registro de historial MIVO - sin repuestos utilizados\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/1/finalizar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "1",
+                "finalizar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Iniciar corrección de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/1/correccion/iniciar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "1",
+                "correccion",
+                "iniciar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Finalizar corrección de prueba",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"repuestos_utilizados\": \"Corrección de prueba MIVO - ajuste y verificación del cambio de aceite\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/1/correccion/finalizar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "1",
+                "correccion",
+                "finalizar"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Historial",
+      "item": [
+        {
+          "name": "01 - Consultar historial",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/historial",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "historial"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Historial consultado correctamente.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:3000/api/tecnico/historial",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3000",
+                  "path": [
+                    "api",
+                    "tecnico",
+                    "historial"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": null,
+              "cookie": [],
+              "body": "[\r\n  {\r\n    \"id_historialservicios\": 1,\r\n    \"servicio\": \"Cambio de pastillas de freno\",\r\n    \"cliente\": \"Cliente de ejemplo\",\r\n    \"precio\": \"10000.00\",\r\n    \"fecha\": \"2026-11-30T05:00:00.000Z\",\r\n    \"estado\": \"FINALIZADA\",\r\n    \"placa_moto\": \"ABC12D\",\r\n    \"tecnico_responsable\": \"Técnico de prueba\",\r\n    \"repuestos_utilizados\": \"Pastillas de freno\",\r\n    \"metodo_pago\": null,\r\n    \"tipo_servicio_realizado\": null,\r\n    \"id_citas\": 2,\r\n    \"id_moto\": 1,\r\n    \"id_servicio\": 5,\r\n    \"id_tecnico\": 1\r\n  }\r\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Seguridad y errores",
+      "item": [
+        {
+          "name": "01 - Acceso sin token",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/dashboard",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Acceso con token inválido",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{bearer_token_16vv}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/dashboard",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Consultar servicio inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/servicios/999999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "servicios",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Consultar servicio con ID inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/servicios/abc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "servicios",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Renovar sesión cerrada",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/auth/renovar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "auth",
+                "renovar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Iniciar reparación no asignada",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/1/iniciar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "1",
+                "iniciar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Rechazar repuestos inválidos",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"repuestos_utilizados\": 123\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/2/finalizar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "2",
+                "finalizar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Rechazar ID de cita inválido",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/abc/iniciar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "abc",
+                "iniciar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Reparación de cita inexistente",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/999999/iniciar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "999999",
+                "iniciar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Rechazar reparación ya finalizada",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/tecnico/reparaciones/2/finalizar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "tecnico",
+                "reparaciones",
+                "2",
+                "finalizar"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{mivo_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "\r",
+          "console.log(\r",
+          "    'MIVO - Renovación:',\r",
+          "    pm.collectionVariables.get('mivo_token_renovar_en')\r",
+          ");\r",
+          "\r",
+          "const url = pm.request.url.toString();\r",
+          "const esAutenticacion = /\\/api\\/auth\\/(login|logout|renovar)(\\?|$)/.test(url);\r",
+          "\r",
+          "const renovarEn = Number(\r",
+          "    pm.collectionVariables.get('mivo_token_renovar_en') || 0\r",
+          ");\r",
+          "\r",
+          "if (!esAutenticacion && renovarEn > 0 && Date.now() >= renovarEn) {\r",
+          "    try {\r",
+          "        const respuesta = await pm.sendRequest({\r",
+          "            url: 'http://localhost:3000/api/auth/renovar',\r",
+          "            method: 'POST'\r",
+          "        });\r",
+          "\r",
+          "        if (respuesta.code === 200) {\r",
+          "            const datos = respuesta.json();\r",
+          "\r",
+          "            if (typeof datos.token === 'string' && datos.token) {\r",
+          "                pm.collectionVariables.set('mivo_token', datos.token);\r",
+          "                pm.collectionVariables.set(\r",
+          "                    'mivo_token_renovar_en',\r",
+          "                    Date.now() + 13 * 60 * 1000\r",
+          "                );\r",
+          "\r",
+          "                console.log('Token JWT renovado automáticamente');\r",
+          "            }\r",
+          "        } else {\r",
+          "            console.warn('No se pudo renovar la sesión:', respuesta.code);\r",
+          "        }\r",
+          "    } catch (error) {\r",
+          "        console.error('Error al renovar el token:', error);\r",
+          "    }\r",
+          "}\r",
+          ""
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "mivo_token",
+      "secret": true
+    },
+    {
+      "key": "bearer_token_0mdj",
+      "secret": true
+    },
+    {
+      "key": "mivo_token_renovar_en",
+      "value": ""
+    },
+    {
+      "key": "bearer_token_16vv",
+      "secret": true
+    }
+  ]
+}

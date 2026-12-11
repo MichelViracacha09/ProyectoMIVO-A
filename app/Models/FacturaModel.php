@@ -87,6 +87,7 @@ class FacturaModel extends Model
             ->join('servicio s', 's.id_servicio = h.id_servicio', 'left')
             ->join('moto m', 'm.id_moto = h.id_moto', 'left')
             ->where('c.estado_cita', 'COMPLETADA')
+            ->where('h.estado', 'FINALIZADA')
             ->whereNotIn('h.id_historialservicios', $subconsulta)
             ->orderBy('h.fecha', 'ASC')
             ->get()->getResultArray();
@@ -111,6 +112,7 @@ class FacturaModel extends Model
             ->join('citas c', 'c.id_citas = h.id_citas')
             ->join('servicio s', 's.id_servicio = h.id_servicio', 'left')
             ->where('c.estado_cita', 'COMPLETADA')
+            ->where('h.estado', 'FINALIZADA')
             ->whereIn('h.id_historialservicios', $ids)
             ->whereNotIn('h.id_historialservicios', $subconsulta)
             ->get()->getResultArray();

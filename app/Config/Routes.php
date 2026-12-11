@@ -87,6 +87,8 @@ $routes->group('', ['filter' => 'role:admin'], static function ($routes) {
 });
 
 // API REST de solo lectura (token Bearer). Login público, el resto con filtro apiAuth.
+$routes->options('api/(:any)', static fn () => service('response')->setStatusCode(204));
+$routes->options('api/(:any)/(:num)', static fn () => service('response')->setStatusCode(204));
 $routes->post('api/login', 'Api\Auth::login');
 $routes->group('api', ['filter' => 'apiAuth', 'namespace' => 'App\Controllers\Api'], static function ($routes) {
     $routes->get('citas', 'Citas::index');

@@ -2,7 +2,7 @@
 <?= csrf_field() ?>
 <div class="mb-3">
     <label class="form-label">Nombre completo</label>
-    <input type="text" name="nombre_completo" class="form-control" maxlength="150" required value="<?= esc(old('nombre_completo', $cliente['nombre_completo'] ?? '')) ?>">
+    <input type="text" name="nombre_completo" class="form-control" minlength="3" maxlength="150" required value="<?= esc(old('nombre_completo', $cliente['nombre_completo'] ?? '')) ?>">
 </div>
 <div class="row mb-3">
     <div class="col-md-4">
@@ -16,13 +16,13 @@
     </div>
     <div class="col-md-8">
         <label class="form-label">Número de identificación</label>
-        <input type="text" name="numero_identificacion" class="form-control" maxlength="30" required value="<?= esc(old('numero_identificacion', $cliente['numero_identificacion'] ?? '')) ?>">
+        <input type="text" name="numero_identificacion" class="form-control" minlength="5" maxlength="30" pattern="[A-Za-z0-9]+" required value="<?= esc(old('numero_identificacion', $cliente['numero_identificacion'] ?? '')) ?>">
     </div>
 </div>
 <div class="row mb-3">
     <div class="col-md-6">
         <label class="form-label">Celular</label>
-        <input type="text" name="numero_celular" class="form-control" maxlength="20" required value="<?= esc(old('numero_celular', $cliente['numero_celular'] ?? '')) ?>">
+        <input type="text" name="numero_celular" class="form-control" maxlength="16" pattern="\+?[0-9]{7,15}" required value="<?= esc(old('numero_celular', $cliente['numero_celular'] ?? '')) ?>">
     </div>
     <div class="col-md-6">
         <label class="form-label">Correo electrónico</label>

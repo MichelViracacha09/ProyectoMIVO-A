@@ -20,7 +20,7 @@ class Clientes extends BaseController
         $ignorar = $id !== null ? ',id_cliente,' . $id : '';
 
         $reglas = [
-            'nombre_completo'       => 'required|min_length[3]|max_length[150]',
+            'nombre_completo'       => "required|min_length[3]|max_length[150]|regex_match[/^(?=.*\p{L})(?!.*(.)(?:\g{1}){3})[\p{L}\p{M} .'-]+$/u]",
             'numero_identificacion' => 'required|alpha_numeric|max_length[30]|is_unique[cliente.numero_identificacion' . $ignorar . ']',
             'numero_celular'        => 'required|regex_match[/^\+?[0-9]{7,15}$/]',
             'correo_electronico'    => 'required|valid_email|max_length[150]|is_unique[cliente.correo_electronico' . $ignorar . ']',

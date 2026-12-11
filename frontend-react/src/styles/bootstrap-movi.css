@@ -1,0 +1,167 @@
+:root {
+  --movi-red: #e63946;
+  --movi-red-dark: #c92f3b;
+  --movi-black: #050505;
+  --movi-ink: #191919;
+  --movi-soft: #f6f7f9;
+}
+
+body {
+  min-height: 100%;
+  background: var(--movi-soft);
+  color: var(--movi-ink);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.bg-movi-dark {
+  background: var(--movi-black);
+}
+
+.text-movi-red {
+  color: var(--movi-red) !important;
+}
+
+.btn-movi {
+  --bs-btn-bg: var(--movi-red);
+  --bs-btn-border-color: var(--movi-red);
+  --bs-btn-hover-bg: var(--movi-red-dark);
+  --bs-btn-hover-border-color: var(--movi-red-dark);
+  --bs-btn-active-bg: var(--movi-red-dark);
+  --bs-btn-active-border-color: var(--movi-red-dark);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+}
+
+.btn-outline-movi {
+  --bs-btn-color: var(--movi-red);
+  --bs-btn-border-color: var(--movi-red);
+  --bs-btn-hover-bg: var(--movi-red);
+  --bs-btn-hover-border-color: var(--movi-red);
+  --bs-btn-hover-color: #fff;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--movi-red);
+  color: #fff;
+}
+
+.auth-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(230, 57, 70, .22), transparent 34rem),
+    linear-gradient(135deg, #050505 0%, #151515 100%);
+}
+
+.auth-card {
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  backdrop-filter: blur(12px);
+}
+
+.auth-card .form-control {
+  background: rgba(255, 255, 255, .08);
+  border-color: rgba(255, 255, 255, .22);
+  color: #fff;
+}
+
+.auth-card .form-control::placeholder {
+  color: rgba(255, 255, 255, .4);
+}
+
+.auth-card .form-control:focus {
+  border-color: var(--movi-red);
+  box-shadow: 0 0 0 .25rem rgba(230, 57, 70, .2);
+}
+
+.dashboard-header {
+  background: var(--movi-black);
+  border-bottom: 3px solid var(--movi-red);
+}
+
+.stat-card {
+  border: 0;
+  border-left: 4px solid var(--movi-red);
+  box-shadow: 0 .35rem 1rem rgba(15, 23, 42, .07);
+}
+
+.table thead th {
+  color: #697386;
+  font-size: .75rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.client-shell {
+  min-height: 100vh;
+  background: #050505;
+  color: #fff;
+}
+
+.client-panel {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+
+.client-muted {
+  color: rgba(255, 255, 255, .58);
+}
+
+.progress-step {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .18);
+  background: #050505;
+}
+
+.progress-step.is-active,
+.progress-step.is-done {
+  background: var(--movi-red);
+  border-color: var(--movi-red);
+}
+
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, .55);
+}
+
+.modal-panel-custom {
+  width: min(960px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: .5rem;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, .22);
+}
+
+.icon-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
