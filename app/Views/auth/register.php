@@ -36,7 +36,7 @@
 
                     <div class="mb-3">
                         <label class="form-label">Nombre completo</label>
-                        <input type="text" name="nombre_completo" class="form-control" value="<?= old('nombre_completo') ?>" required>
+                        <input type="text" name="nombre_completo" class="form-control" minlength="3" maxlength="150" value="<?= esc(old('nombre_completo')) ?>" required>
                     </div>
 
                     <div class="row mb-3">
@@ -51,29 +51,29 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Número de documento</label>
-                            <input type="text" name="numero_identificacion" class="form-control" value="<?= old('numero_identificacion') ?>" required>
+                            <input type="text" name="numero_identificacion" class="form-control" minlength="5" maxlength="30" pattern="[A-Za-z0-9]+" value="<?= esc(old('numero_identificacion')) ?>" required>
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label">Correo electrónico</label>
-                            <input type="email" name="correo_electronico" class="form-control" value="<?= old('correo_electronico') ?>" required>
+                            <input type="email" name="correo_electronico" class="form-control" maxlength="150" value="<?= esc(old('correo_electronico')) ?>" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Celular</label>
-                            <input type="text" name="numero_celular" class="form-control" value="<?= old('numero_celular') ?>" required>
+                            <input type="text" name="numero_celular" class="form-control" maxlength="16" pattern="\+?[0-9]{7,15}" value="<?= esc(old('numero_celular')) ?>" required>
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Dirección</label>
-                        <input type="text" name="direccion" class="form-control" value="<?= old('direccion') ?>">
+                        <input type="text" name="direccion" class="form-control" maxlength="255" value="<?= esc(old('direccion')) ?>">
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label">Contraseña</label>
-                        <input type="password" name="password" class="form-control" required minlength="6">
+                        <input type="password" name="password" class="form-control" required minlength="8" maxlength="72">
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">

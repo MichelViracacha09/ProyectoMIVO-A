@@ -126,3 +126,6 @@ _modules/*
 /phpunit.xml
 
 /database/mivo_db_actual.sql
+
+/frontend-react/node_modules/
+/frontend-react/dist/

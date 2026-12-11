@@ -91,17 +91,24 @@ class Auth extends BaseController
     public function processRegister()
     {
         $rules = [
-            'nombre_completo'       => 'required|min_length[3]',
-            'numero_identificacion' => 'required|is_unique[cliente.numero_identificacion]',
-            'correo_electronico'    => 'required|valid_email|is_unique[cliente.correo_electronico]',
+            'nombre_completo'       => "required|min_length[3]|max_length[150]|regex_match[/^(?=.*\p{L})(?!.*(.)(?:\g{1}){3})[\p{L}\p{M} .'-]+$/u]",
+            'numero_identificacion' => 'required|alpha_numeric|min_length[5]|max_length[30]|is_unique[cliente.numero_identificacion]',
+            'correo_electronico'    => 'required|valid_email|max_length[150]|is_unique[cliente.correo_electronico]',
             'numero_celular'        => 'required|regex_match[/^\+?[0-9]{7,15}$/]',
+            'direccion'             => 'permit_empty|max_length[255]',
             'id_identificacion'     => 'required|integer|is_not_unique[tipo_identificacion.id_identificacion]',
-            'password'              => 'required|min_length[6]',
+            'password'              => 'required|min_length[8]|max_length[72]',
         ];
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
+
+        $nombreCompleto = trim((string) $this->request->getPost('nombre_completo'));
+        $numeroIdentificacion = trim((string) $this->request->getPost('numero_identificacion'));
+        $correoElectronico = strtolower(trim((string) $this->request->getPost('correo_electronico')));
+        $numeroCelular = trim((string) $this->request->getPost('numero_celular'));
+        $direccion = trim((string) $this->request->getPost('direccion')) ?: null;
 
         $db = \Config\Database::connect();
 
